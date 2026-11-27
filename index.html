@@ -783,7 +783,10 @@
     var name = PROVIDERS[pid] ? PROVIDERS[pid].name : pid;
     if (err && err.name === 'AbortError') return '사용자가 중단했습니다.';
     if (err instanceof TypeError) {
-      return name + ' 연결 실패: 네트워크 또는 CORS 문제일 수 있습니다. 인터넷 연결과 브라우저 차단(광고 차단 확장 등)을 확인하고 다시 시도하세요.';
+      if (pid === 'openai') {
+        return 'GPT 요청이 브라우저에서 차단되었습니다. OpenAI는 키가 유효하지 않을 때 CORS 헤더 없는 오류를 돌려주므로, 브라우저에서는 "네트워크 오류"처럼 보입니다. 설정에서 키를 먼저 확인하세요. (네트워크·광고 차단 확장 가능성도 있음)';
+      }
+      return name + ' 연결 실패: 네트워크 또는 CORS 문제입니다. 인터넷 연결과 브라우저 차단(광고 차단 확장 등)을 확인하세요.';
     }
     var s = err && err.status;
     if (s === 401 || s === 403) return name + ' 인증 실패 (' + s + '): API 키가 틀렸거나 권한·결제가 없습니다. 설정에서 키를 다시 확인하세요.' + (err.detail ? ' — ' + err.detail : '');
@@ -940,6 +943,7 @@
           '<datalist id="m2-' + pid + '">' + p.models.map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join('') + '</datalist>' +
         '</div>' +
         '<p class="text-[10.5px] mt-1" style="color:var(--muted)">' + (v ? '등록됨 · 끝 4자리 ' + esc(v.slice(-4)) : '아직 등록되지 않았습니다') + '</p>' +
+        (pid === 'openai' ? '<p class="text-[10.5px] mt-1" style="color:#f59e0b">키가 틀리면 브라우저에서는 “연결 실패”로 표시됩니다(OpenAI 오류 응답에 CORS 헤더가 없기 때문). 키를 먼저 확인하세요.</p>' : '') +
       '</section>';
     });
 
